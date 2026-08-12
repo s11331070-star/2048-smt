@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Material Forge 2048</title>
+    <style>
+        :root {
+            --bg-main: #0f0f15;
+            --panel-bg: #181824;
+            --panel-border: #2a2a3d;
+            --accent: #e2b714;
+            --text: #f0f0f5;
+            --text-dim: #8a8a9e;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: var(--bg-main);
+            color: var(--text);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        header {
+            height: 60px;
+            background-color: var(--panel-bg);
+            border-bottom: 1px solid var(--panel-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            font-size: 1.2rem;
+            font-weight: bold;
+            letter-spacing: 1px;
+            color: var(--accent);
+        }
+
+        .badge-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #222233;
+            padding: 6px 18px;
+            border-radius: 20px;
+            border: 2px solid var(--accent);
+            transition: all 0.3s ease;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .app-container {
+            display: flex;
+            flex: 1;
+            height: calc(100vh - 60px);
+            overflow: hidden;
+        }
+
+        .panel {
+            background-color: var(--panel-bg);
+            border-right: 1px solid var(--panel-border);
+            display: flex;
+            flex-direction: column;
+            padding: 15px;
+            overflow-y: auto;
+        }
+
+        .panel-left { width: 330px; flex-shrink: 0; }
+        .panel-center { 
+            flex: 1; 
+            border-right: 1px solid var(--panel-border); 
+            display: flex;
+            flex-direction: column;
+            align-items: center; 
+            justify-content: center;
+            background: #12121a;
+            position: relative;
+            padding: 20px;
+        }
+        .panel-right { width: 360px; flex-shrink: 0; }
+
+        h3 {
+            margin: 0 0 12px 0;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--accent);
+            border-bottom: 1px solid var(--panel-border);
+            padding-bottom: 6px;
+        }
+
+        /* Large Centered Playing Zone */
+        .board-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            max-width: 100%;
+        }
+
+        .grid-container {
+            background-color: #0a0a0f;
+            border-radius: 12px;
+            display: grid;
+            gap: 8px;
+            padding: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+            width: min(520px, 85vh);
+            height: min(520px, 85vh);
+            aspect-ratio: 1 / 1;
+            transition: all 0.2s ease;
+        }
+
+        .cell {
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            text-align: center;
+            aspect-ratio: 1 / 1;
+            transition: transform 0.1s, background-color 0.15s, border 0.15s;
+            box-shadow: inset 0 0 8px rgba(255,255,255,0.08);
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .cell .tier-num { font-size: 0.75rem; opacity: 0.85; }
+        .cell .mat-name { font-size: 0.8rem; padding: 0 4px; word-break: break-word; line-height: 1.1; }
+
+        .selected-cell {
+            border: 3px solid #f1c40f !important;
+            transform: scale(0.95);
+        }
+
+        /* Storage & Crafting UI */
+        .inventory-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 15px;
+        }
+
+        .inv-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #202030;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+        }
+
+        .crafting-box {
+            background: #202030;
+            padding: 12px;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        select, button {
+            font-family: inherit;
+            border: none;
+            border-radius: 6px;
+            padding: 8px 12px;
+            background: #2d2d42;
+            color: var(--text);
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        select { width: 100%; outline: none; }
+        button:hover:not(:disabled) { background: #3d3d5c; }
+        button:active:not(:disabled) { transform: scale(0.97); }
+        button:disabled { opacity: 0.35; cursor: not-allowed; }
+
+        .btn-action { background: var(--accent); color: #000; }
+        .btn-action:hover:not(:disabled) { background: #f5cc27; }
+
+        .btn-harvest { 
+            background: #27ae60; 
+            color: #fff; 
+            width: 100%; 
+            padding: 12px; 
+            font-size: 1rem; 
+        }
+        .btn-harvest:hover:not(:disabled) { background: #2ecc71; }
+        .btn-harvest:disabled { background: #333344; color: #777; }
+
+        .tool-bar {
+            display: flex;
+            gap: 8px;
+            width: min(520px, 85vh);
+        }
+
+        .tool-bar button {
+            flex: 1;
+            font-size: 0.8rem;
+            padding: 8px 4px;
+        }
+
+        .tool-active-btn {
+            background: #e74c3c !important;
+            color: #fff;
+        }
+
+        /* Shop UI */
+        .shop-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .shop-card {
+            background: #202030;
+            padding: 10px 12px;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .shop-card h4 { margin: 0; font-size: 0.9rem; }
+        .shop-card p { margin: 0; font-size: 0.78rem; color: var(--text-dim); }
+        .cost-list { font-size: 0.75rem; color: var(--accent); }
+
+        .essence-display {
+            font-size: 1.05rem;
+            font-weight: bold;
+            color: #3498db;
+            margin-bottom: 6px;
+        }
+
+        .craft-status {
+            font-size: 0.8rem;
+            font-weight: bold;
+            text-align: center;
+            min-height: 1.2em;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="brand">MATERIAL FORGE</div>
+    <div id="badge" class="badge-container">
+        <span style="font-size:0.75rem; color:var(--text-dim);">RANK</span>
+        <span id="player-tier-name" style="font-weight:bold;">Tier 1: Wood</span>
+    </div>
+    <div class="header-actions">
+        <button onclick="saveGame()">Save</button>
+        <button onclick="resetGame()" style="background:#c0392b; color:#fff;">Reset</button>
+    </div>
+</header>
+
+<div class="app-container">
+    <!-- LEFT PANEL: Storage & Crafting -->
+    <div class="panel panel-left">
+        <h3>Storage Inventory</h3>
+        <div id="inventory-list" class="inventory-list"></div>
+
+        <h3>Crafting Station</h3>
+        <div class="essence-display">Essence: <span id="essence-val">0</span></div>
+        <div class="crafting-box">
+            <label style="font-size: 0.75rem;">1. Target Material:</label>
+            <select id="craft-select" onchange="renderCrafting()"></select>
+
+            <label style="font-size: 0.75rem;">2. Risk / Cost Ratio:</label>
+            <select id="craft-risk-select" onchange="renderCrafting()">
+                <option value="4">4x Cost (100% Guaranteed)</option>
+                <option value="3">3x Cost (70% Chance)</option>
+                <option value="2">2x Cost (35% Chance)</option>
+                <option value="1">1x Cost (10% Chance)</option>
+            </select>
+
+            <button class="btn-action" onclick="recycleMaterial()">Recycle 1x (+<span id="recycle-yield">0</span> Essence)</button>
+            <button class="btn-action" onclick="synthesizeMaterial()">Synthesize (-<span id="synth-cost">0</span> Essence)</button>
+            <div id="craft-status" class="craft-status"></div>
+        </div>
+    </div>
+
+    <!-- CENTER PANEL: Game Board -->
+    <div class="panel panel-center">
+        <div class="board-wrapper">
+            <div id="grid" class="grid-container"></div>
+            
+            <button id="harvest-btn" class="btn-harvest" style="width: min(520px, 85vh);" onclick="harvestBoard()">Harvest Board (Board Full)</button>
+
+            <!-- Tools Toolbar -->
+            <div class="tool-bar">
+                <button id="btn-tool-hammer" onclick="selectTool('hammer')">Hammer (<span id="charges-hammer">0</span>)</button>
+                <button id="btn-tool-swapper" onclick="selectTool('swapper')">Swapper (<span id="charges-swapper">0</span>)</button>
+                <button id="btn-tool-converter" onclick="selectTool('converter')">Converter (<span id="charges-converter">0</span>)</button>
+            </div>
+            <p style="font-size: 0.8rem; color: var(--text-dim); margin: 0;">Use WASD or Arrow Keys to slide board.</p>
+        </div>
+    </div>
+
+    <!-- RIGHT PANEL: Upgrade Shop -->
+    <div class="panel panel-right">
+        <h3>Forgemaster Upgrades</h3>
+        <div class="shop-list">
+            
+            <!-- Sledgehammer -->
+            <div class="shop-card">
+                <h4>Sledgehammer (Lvl <span id="hammer-lvl">0</span>)</h4>
+                <p>Harvest selected tile directly to inventory (refreshes on board harvest).</p>
+                <div class="cost-list" id="hammer-cost"></div>
+                <button onclick="buyHammerUpgrade()">Upgrade Hammer</button>
+            </div>
+
+            <!-- Swapper -->
+            <div class="shop-card">
+                <h4>Tile Swapper (Lvl <span id="swapper-lvl">0</span>)</h4>
+                <p>Swap positions of any 2 tiles (refreshes on board harvest).</p>
+                <div class="cost-list" id="swapper-cost"></div>
+                <button onclick="buySwapperUpgrade()">Upgrade Swapper</button>
+            </div>
+
+            <!-- Converter -->
+            <div class="shop-card">
+                <h4>Tile Converter (Lvl <span id="converter-lvl">0</span>)</h4>
+                <p>Upgrade tile up to +2 tiers / 4x value (refreshes on board harvest).</p>
+                <div class="cost-list" id="converter-cost"></div>
+                <button onclick="buyConverterUpgrade()">Upgrade Converter</button>
+            </div>
+
+            <!-- Spawn Tier -->
+            <div class="shop-card">
+                <h4>Spawn Tier (Lvl <span id="spawn-lvl">0</span>)</h4>
+                <p>Spawn Rate: <span id="spawn-desc" style="color:var(--accent);">100% Tier 1</span></p>
+                <div class="cost-list" id="spawn-cost"></div>
+                <button onclick="buySpawnUpgrade()">Upgrade Spawn Rate</button>
+            </div>
+
+            <!-- Board Expansion -->
+            <div class="shop-card">
+                <h4>Board Expansion (<span id="expand-next-size">5x5</span>)</h4>
+                <p>Expands grid capacity permanently.</p>
+                <div class="cost-list" id="expand-cost"></div>
+                <button id="expand-btn" onclick="buyGridExpansion()">Expand Board</button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    // Procedural Tier Naming (100+ Tiers)
+    const BASES = ["Wood", "Stone", "Copper", "Iron", "Silver", "Gold", "Platinum", "Titanium", "Mythril", "Adamantite"];
+    const PREFIXES = ["Refined", "Enriched", "Pure", "Radiant", "Stellar", "Cosmic", "Divine", "Transcendent", "Singularity", "Prime"];
+
+    function getTierInfo(tier) {
+        if (tier < 1) return { name: "None", color: "#111" };
+        let bIdx = (tier - 1) % 10;
+        let pIdx = Math.floor((tier - 1) / 10);
+        
+        let name = BASES[bIdx];
+        if (pIdx > 0) {
+            let pref = PREFIXES[(pIdx - 1) % PREFIXES.length];
+            let cycle = Math.floor((pIdx - 1) / PREFIXES.length);
+            name = `${pref} ${BASES[bIdx]}${cycle > 0 ? ' +' + cycle : ''}`;
+        }
+
+        let hue = ((tier - 1) * 37) % 360;
+        let lightness = 35 + ((tier * 3) % 25);
+        let color = `hsl(${hue}, 65%, ${lightness}%)`;
+
+        return { name, color };
+    }
+
+    // Game State
+    let state = {
+        gridSize: 4,
+        grid: [],
+        inventory: {}, // Only populated via HARVEST or CRAFTING
+        essence: 0,
+        maxTier: 1,
+        
+        // Upgrades & Tool Charges
+        hammerLvl: 0, hammerCharges: 0,
+        swapperLvl: 0, swapperCharges: 0,
+        converterLvl: 0, converterCharges: 0,
+        spawnLvl: 0,
+        
+        activeTool: null, // 'hammer', 'swapper', 'converter'
+        swapSelectedCell: null // {r, c}
+    };
+
+    const CHANCE_RATES = { 4: 1.0, 3: 0.70, 2: 0.35, 1: 0.10 };
+
+    function init() {
+        initGrid();
+        loadGame();
+        if (isGridEmpty()) {
+            spawnTile();
+            spawnTile();
+        }
+        refreshToolCharges();
+        render();
+        setupInput();
+    }
+
+    function initGrid() {
+        if (!state.grid || state.grid.length !== state.gridSize) {
+            state.grid = Array(state.gridSize).fill(null).map(() => Array(state.gridSize).fill(0));
+        }
+    }
+
+    function refreshToolCharges() {
+        state.hammerCharges = state.hammerLvl;
+        state.swapperCharges = state.swapperLvl;
+        state.converterCharges = state.converterLvl;
+        state.swapSelectedCell = null;
+        state.activeTool = null;
+    }
+
+    // Check if board is full AND no adjacent moves can be made
+    function isBoardLocked() {
+        let size = state.gridSize;
+        for (let r = 0; r < size; r++) {
+            for (let c = 0; c < size; c++) {
+                if (state.grid[r][c] === 0) return false; // Has empty spot
+                if (c < size - 1 && state.grid[r][c] === state.grid[r][c + 1]) return false; // Can merge horizontally
+                if (r < size - 1 && state.grid[r][c] === state.grid[r + 1][c]) return false; // Can merge vertically
+            }
+        }
+        return true; // Completely full and no moves possible
+    }
+
+    function render() {
+        renderBadge();
+        renderGrid();
+        renderInventory();
+        renderCrafting();
+        renderShop();
+    }
+
+    function renderBadge() {
+        let info = getTierInfo(state.maxTier);
+        let badgeEl = document.getElementById('badge');
+        badgeEl.style.borderColor = info.color;
+        badgeEl.style.boxShadow = `0 0 15px ${info.color}`;
+        
+        let nameEl = document.getElementById('player-tier-name');
+        nameEl.innerText = `Tier ${state.maxTier}: ${info.name}`;
+        nameEl.style.color = info.color;
+    }
+
+    function renderGrid() {
+        const gridEl = document.getElementById('grid');
+        gridEl.style.gridTemplateColumns = `repeat(${state.gridSize}, 1fr)`;
+        gridEl.style.gridTemplateRows = `repeat(${state.gridSize}, 1fr)`;
+        gridEl.innerHTML = '';
+
+        for (let r = 0; r < state.gridSize; r++) {
+            for (let c = 0; c < state.gridSize; c++) {
+                const cell = document.createElement('div');
+                const tier = state.grid[r][c];
+                cell.className = 'cell';
+
+                if (state.swapSelectedCell && state.swapSelectedCell.r === r && state.swapSelectedCell.c === c) {
+                    cell.classList.add('selected-cell');
+                }
+
+                if (tier > 0) {
+                    let info = getTierInfo(tier);
+                    cell.style.backgroundColor = info.color;
+                    cell.innerHTML = `<span class="tier-num">T${tier}</span><span class="mat-name">${info.name}</span>`;
+                } else {
+                    cell.style.backgroundColor = '#181826';
+                }
+
+                cell.onclick = () => handleCellClick(r, c);
+                gridEl.appendChild(cell);
+            }
+        }
+
+        // Render Tool Status
+        document.getElementById('charges-hammer').innerText = state.hammerCharges;
+        document.getElementById('charges-swapper').innerText = state.swapperCharges;
+        document.getElementById('charges-converter').innerText = state.converterCharges;
+
+        document.getElementById('btn-tool-hammer').className = state.activeTool === 'hammer' ? 'tool-active-btn' : '';
+        document.getElementById('btn-tool-swapper').className = state.activeTool === 'swapper' ? 'tool-active-btn' : '';
+        document.getElementById('btn-tool-converter').className = state.activeTool === 'converter' ? 'tool-active-btn' : '';
+
+        // Harvest Button Lock State
+        let harvestBtn = document.getElementById('harvest-btn');
+        let locked = isBoardLocked();
+        harvestBtn.disabled = !locked;
+        harvestBtn.innerText = locked ? "Harvest Board (Ready!)" : "Harvest Lock (Board Must Be Full & Jammed)";
+    }
+
+    function renderInventory() {
+        const invEl = document.getElementById('inventory-list');
+        invEl.innerHTML = '';
+        let keys = Object.keys(state.inventory).map(Number).sort((a,b) => a - b);
+        
+        let countAny = 0;
+        keys.forEach(tier => {
+            let count = state.inventory[tier];
+            if (count > 0) {
+                countAny += count;
+                let info = getTierInfo(tier);
+                let item = document.createElement('div');
+                item.className = 'inv-item';
+                item.innerHTML = `<span><strong style="color:${info.color}">T${tier}</strong> ${info.name}</span> <strong>x${count}</strong>`;
+                invEl.appendChild(item);
+            }
+        });
+
+        if (countAny === 0) {
+            invEl.innerHTML = '<div style="color:var(--text-dim); font-size:0.85rem;">Storage empty. Fill board to harvest!</div>';
+        }
+    }
+
+    function renderCrafting() {
+        document.getElementById('essence-val').innerText = Math.floor(state.essence);
+        const select = document.getElementById('craft-select');
+        let currentSel = parseInt(select.value) || 1;
+        
+        select.innerHTML = '';
+        for (let t = 1; t <= state.maxTier; t++) {
+            let opt = document.createElement('option');
+            opt.value = t;
+            opt.innerText = `Tier ${t}: ${getTierInfo(t).name}`;
+            select.appendChild(opt);
+        }
+        select.value = Math.min(currentSel, state.maxTier);
+
+        let selTier = parseInt(select.value) || 1;
+        let riskMult = parseInt(document.getElementById('craft-risk-select').value) || 4;
+        let baseVal = Math.pow(2, selTier - 1);
+        
+        document.getElementById('recycle-yield').innerText = baseVal;
+        document.getElementById('synth-cost').innerText = baseVal * riskMult;
+    }
+
+    function renderShop() {
+        // Hammer Cost
+        let hT1 = state.hammerLvl + 1, hT2 = state.hammerLvl + 2;
+        document.getElementById('hammer-lvl').innerText = state.hammerLvl;
+        document.getElementById('hammer-cost').innerText = `Cost: 10x T${hT1} (${getTierInfo(hT1).name}), 5x T${hT2} (${getTierInfo(hT2).name})`;
+
+        // Swapper Cost
+        let swT1 = state.swapperLvl + 4, swT2 = state.swapperLvl + 5;
+        document.getElementById('swapper-lvl').innerText = state.swapperLvl;
+        document.getElementById('swapper-cost').innerText = `Cost: 8x T${swT1} (${getTierInfo(swT1).name}), 3x T${swT2} (${getTierInfo(swT2).name})`;
+
+        // Converter Cost
+        let convT1 = state.converterLvl + 6, convT2 = state.converterLvl + 7;
+        document.getElementById('converter-lvl').innerText = state.converterLvl;
+        document.getElementById('converter-cost').innerText = `Cost: 8x T${convT1} (${getTierInfo(convT1).name}), 3x T${convT2} (${getTierInfo(convT2).name})`;
+
+        // Spawn Cost
+        let spT1 = state.spawnLvl + 5, spT2 = state.spawnLvl + 6;
+        let baseT = 1 + Math.floor(state.spawnLvl * 0.5);
+        let highChance = ((state.spawnLvl * 0.5) % 1) * 100;
+        let desc = highChance > 0 ? `${100 - highChance}% T${baseT}, ${highChance}% T${baseT + 1}` : `100% T${baseT}`;
+        
+        document.getElementById('spawn-lvl').innerText = state.spawnLvl;
+        document.getElementById('spawn-desc').innerText = desc;
+        document.getElementById('spawn-cost').innerText = `Cost: 8x T${spT1} (${getTierInfo(spT1).name}), 3x T${spT2} (${getTierInfo(spT2).name})`;
+
+        // Expansion Cost
+        let expBtn = document.getElementById('expand-btn');
+        let nextSizeText = document.getElementById('expand-next-size');
+        let costEl = document.getElementById('expand-cost');
+
+        if (state.gridSize === 4) {
+            nextSizeText.innerText = "5x5 Grid";
+            costEl.innerText = `Cost: 15x T20 (${getTierInfo(20).name})`;
+            expBtn.disabled = false;
+        } else if (state.gridSize === 5) {
+            nextSizeText.innerText = "6x6 Grid";
+            costEl.innerText = `Cost: 15x T40 (${getTierInfo(40).name})`;
+            expBtn.disabled = false;
+        } else if (state.gridSize === 6) {
+            nextSizeText.innerText = "7x7 Grid";
+            costEl.innerText = `Cost: 15x T60 (${getTierInfo(60).name})`;
+            expBtn.disabled = false;
+        } else {
+            nextSizeText.innerText = "MAX Grid (7x7)";
+            costEl.innerText = "MAX LEVEL REACHED";
+            expBtn.disabled = true;
+        }
+    }
+
+    /* Core Sliding Engine */
+    function getSpawnTier() {
+        let baseTier = 1 + Math.floor(state.spawnLvl * 0.5);
+        let highChance = (state.spawnLvl * 0.5) % 1;
+        return Math.random() < highChance ? baseTier + 1 : baseTier;
+    }
+
+    function spawnTile() {
+        let empty = [];
+        for (let r = 0; r < state.gridSize; r++) {
+            for (let c = 0; c < state.gridSize; c++) {
+                if (state.grid[r][c] === 0) empty.push({r, c});
+            }
+        }
+        if (empty.length === 0) return;
+        let cell = empty[Math.floor(Math.random() * empty.length)];
+        state.grid[cell.r][cell.c] = getSpawnTier();
+    }
+
+    function isGridEmpty() {
+        return state.grid.every(row => row.every(v => v === 0));
+    }
+
+    function move(dir) {
+        let moved = false;
+        let size = state.gridSize;
+
+        function slide(row) {
+            let arr = row.filter(v => v !== 0);
+            for (let i = 0; i < arr.length - 1; i++) {
+                if (arr[i] === arr[i + 1]) {
+                    arr[i] += 1;
+                    state.maxTier = Math.max(state.maxTier, arr[i]);
+                    arr[i + 1] = 0;
+                }
+            }
+            arr = arr.filter(v => v !== 0);
+            while (arr.length < size) arr.push(0);
+            return arr;
+        }
+
+        for (let i = 0; i < size; i++) {
+            let row;
+            if (dir === 'left' || dir === 'right') {
+                row = state.grid[i].slice();
+                if (dir === 'right') row.reverse();
+                let newRow = slide(row);
+                if (dir === 'right') newRow.reverse();
+                if (row.join(',') !== newRow.join(',')) moved = true;
+                state.grid[i] = newRow;
+            } else {
+                row = [];
+                for (let r = 0; r < size; r++) row.push(state.grid[r][i]);
+                if (dir === 'down') row.reverse();
+                let newRow = slide(row);
+                if (dir === 'down') newRow.reverse();
+                for (let r = 0; r < size; r++) {
+                    if (state.grid[r][i] !== newRow[r]) moved = true;
+                    state.grid[r][i] = newRow[r];
+                }
+            }
+        }
+
+        if (moved) {
+            spawnTile();
+            render();
+            saveGame();
+        }
+    }
+
+    function setupInput() {
+        window.addEventListener('keydown', (e) => {
+            if (['ArrowUp', 'KeyW'].includes(e.code)) move('up');
+            if (['ArrowDown', 'KeyS'].includes(e.code)) move('down');
+            if (['ArrowLeft', 'KeyA'].includes(e.code)) move('left');
+            if (['ArrowRight', 'KeyD'].includes(e.code)) move('right');
+        });
+    }
+
+    /* HARVEST MECHANIC */
+    function harvestBoard() {
+        if (!isBoardLocked()) return; // Protection rule
+
+        for (let r = 0; r < state.gridSize; r++) {
+            for (let c = 0; c < state.gridSize; c++) {
+                let t = state.grid[r][c];
+                if (t > 0) {
+                    addInventory(t, 1);
+                    state.grid[r][c] = 0;
+                }
+            }
+        }
+        refreshToolCharges();
+        spawnTile();
+        spawnTile();
+        render();
+        saveGame();
+    }
+
+    /* TOOL USAGE */
+    function selectTool(toolName) {
+        if (toolName === 'hammer' && state.hammerCharges <= 0) return;
+        if (toolName === 'swapper' && state.swapperCharges <= 0) return;
+        if (toolName === 'converter' && state.converterCharges <= 0) return;
+
+        state.activeTool = state.activeTool === toolName ? null : toolName;
+        state.swapSelectedCell = null;
+        renderGrid();
+    }
+
+    function handleCellClick(r, c) {
+        if (!state.activeTool) return;
+        let val = state.grid[r][c];
+
+        // Sledgehammer Tool: HARVESTS single tile directly to storage
+        if (state.activeTool === 'hammer') {
+            if (val > 0) {
+                addInventory(val, 1); // Directly store harvested tile
+                state.grid[r][c] = 0;
+                state.hammerCharges--;
+                if (state.hammerCharges <= 0) state.activeTool = null;
+                render();
+                saveGame();
+            }
+        } 
+        // Swapper Tool
+        else if (state.activeTool === 'swapper') {
+            if (!state.swapSelectedCell) {
+                state.swapSelectedCell = {r, c};
+                renderGrid();
+            } else {
+                let s = state.swapSelectedCell;
+                let temp = state.grid[s.r][s.c];
+                state.grid[s.r][s.c] = state.grid[r][c];
+                state.grid[r][c] = temp;
+
+                state.swapperCharges--;
+                state.swapSelectedCell = null;
+                if (state.swapperCharges <= 0) state.activeTool = null;
+                render();
+                saveGame();
+            }
+        } 
+        // Converter Tool
+        else if (state.activeTool === 'converter') {
+            if (val > 0) {
+                let convertChoice = prompt(`Convert T${val} (${getTierInfo(val).name})\n1: Upgrade +1 Tier (2x value)\n2: Upgrade +2 Tiers (4x value)`, "2");
+                let upgradeAmount = parseInt(convertChoice);
+                
+                if (upgradeAmount === 1 || upgradeAmount === 2) {
+                    state.grid[r][c] += upgradeAmount;
+                    state.maxTier = Math.max(state.maxTier, state.grid[r][c]);
+                    state.converterCharges--;
+                    if (state.converterCharges <= 0) state.activeTool = null;
+                    render();
+                    saveGame();
+                }
+            }
+        }
+    }
+
+    /* Inventory & Payment */
+    function addInventory(tier, count) {
+        state.inventory[tier] = (state.inventory[tier] || 0) + count;
+    }
+
+    function payMaterials(reqs) {
+        for (let r of reqs) {
+            if ((state.inventory[r.tier] || 0) < r.count) return false;
+        }
+        for (let r of reqs) {
+            state.inventory[r.tier] -= r.count;
+        }
+        return true;
+    }
+
+    /* Crafting Station with Risk System */
+    function recycleMaterial() {
+        let selTier = parseInt(document.getElementById('craft-select').value);
+        if ((state.inventory[selTier] || 0) >= 1) {
+            state.inventory[selTier]--;
+            state.essence += Math.pow(2, selTier - 1);
+            document.getElementById('craft-status').innerText = "Recycled tile for Essence!";
+            document.getElementById('craft-status').style.color = "#2ecc71";
+            render();
+            saveGame();
+        }
+    }
+
+    function synthesizeMaterial() {
+        let selTier = parseInt(document.getElementById('craft-select').value);
+        let riskMult = parseInt(document.getElementById('craft-risk-select').value) || 4;
+        let baseVal = Math.pow(2, selTier - 1);
+        let cost = baseVal * riskMult;
+        let successRate = CHANCE_RATES[riskMult];
+
+        let statusEl = document.getElementById('craft-status');
+
+        if (state.essence >= cost) {
+            state.essence -= cost;
+            
+            if (Math.random() <= successRate) {
+                addInventory(selTier, 1);
+                statusEl.innerText = `SUCCESS! Crafted T${selTier} ${getTierInfo(selTier).name}`;
+                statusEl.style.color = "#2ecc71";
+            } else {
+                statusEl.innerText = `FAILED! (${riskMult}x risk failed, Essence lost)`;
+                statusEl.style.color = "#e74c3c";
+            }
+            render();
+            saveGame();
+        } else {
+            statusEl.innerText = "Not enough Essence!";
+            statusEl.style.color = "#e74c3c";
+        }
+    }
+
+    /* Upgrade Purchases */
+    function buyHammerUpgrade() {
+        let reqs = [
+            { tier: state.hammerLvl + 1, count: 10 },
+            { tier: state.hammerLvl + 2, count: 5 }
+        ];
+        if (payMaterials(reqs)) {
+            state.hammerLvl++;
+            state.hammerCharges++;
+            render();
+            saveGame();
+        } else alert("Not enough materials!");
+    }
+
+    function buySwapperUpgrade() {
+        let reqs = [
+            { tier: state.swapperLvl + 4, count: 8 },
+            { tier: state.swapperLvl + 5, count: 3 }
+        ];
+        if (payMaterials(reqs)) {
+            state.swapperLvl++;
+            state.swapperCharges++;
+            render();
+            saveGame();
+        } else alert("Not enough materials!");
+    }
+
+    function buyConverterUpgrade() {
+        let reqs = [
+            { tier: state.converterLvl + 6, count: 8 },
+            { tier: state.converterLvl + 7, count: 3 }
+        ];
+        if (payMaterials(reqs)) {
+            state.converterLvl++;
+            state.converterCharges++;
+            render();
+            saveGame();
+        } else alert("Not enough materials!");
+    }
+
+    function buySpawnUpgrade() {
+        let reqs = [
+            { tier: state.spawnLvl + 5, count: 8 },
+            { tier: state.spawnLvl + 6, count: 3 }
+        ];
+        if (payMaterials(reqs)) {
+            state.spawnLvl++;
+            render();
+            saveGame();
+        } else alert("Not enough materials!");
+    }
+
+    function buyGridExpansion() {
+        let reqs = [];
+        if (state.gridSize === 4) reqs = [{ tier: 20, count: 15 }];
+        else if (state.gridSize === 5) reqs = [{ tier: 40, count: 15 }];
+        else if (state.gridSize === 6) reqs = [{ tier: 60, count: 15 }];
+        else return;
+
+        if (payMaterials(reqs)) {
+            state.gridSize++;
+            let oldGrid = state.grid;
+            state.grid = Array(state.gridSize).fill(null).map(() => Array(state.gridSize).fill(0));
+            for (let r = 0; r < oldGrid.length; r++) {
+                for (let c = 0; c < oldGrid.length; c++) {
+                    state.grid[r][c] = oldGrid[r][c];
+                }
+            }
+            render();
+            saveGame();
+        } else alert("Not enough materials!");
+    }
+
+    /* Save System */
+    function saveGame() {
+        localStorage.setItem('2048_material_forge_v4', JSON.stringify(state));
+    }
+
+    function loadGame() {
+        let saved = localStorage.getItem('2048_material_forge_v4');
+        if (saved) {
+            try {
+                let parsed = JSON.parse(saved);
+                state = { ...state, ...parsed };
+                initGrid();
+            } catch (e) {
+                console.error("Save load error", e);
+            }
+        }
+    }
+
+    function resetGame() {
+        if (confirm("Reset all progress, inventory, and unlocked tiers?")) {
+            localStorage.removeItem('2048_material_forge_v4');
+            location.reload();
+        }
+    }
+
+    init();
+</script>
+</body>
+</html>
