@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Material Forge 2048</title>
+    <title>Material Forge 2048 - Farm Edition</title>
     <style>
         :root {
             --bg-main: #0f0f15;
@@ -14,21 +14,15 @@
             --text-dim: #8a8a9e;
         }
 
-        * {
-            box-sizing: border-box;
-            user-select: none;
-        }
+        * { box-sizing: border-box; user-select: none; }
 
         body {
-            margin: 0;
-            padding: 0;
-            width: 100vw;
-            height: 100vh;
+            margin: 0; padding: 0;
+            width: 100vw; height: 100vh;
             background-color: var(--bg-main);
             color: var(--text);
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            display: flex;
-            flex-direction: column;
+            display: flex; flex-direction: column;
             overflow: hidden;
         }
 
@@ -36,160 +30,73 @@
             height: 60px;
             background-color: var(--panel-bg);
             border-bottom: 1px solid var(--panel-border);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0 20px;
-            flex-shrink: 0;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 20px; flex-shrink: 0;
         }
 
-        .brand {
-            font-size: 1.2rem;
-            font-weight: bold;
-            letter-spacing: 1px;
-            color: var(--accent);
-        }
+        .brand { font-size: 1.2rem; font-weight: bold; letter-spacing: 1px; color: var(--accent); }
 
         .badge-container {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            background: #222233;
-            padding: 6px 18px;
-            border-radius: 20px;
-            border: 2px solid var(--accent);
-            transition: all 0.3s ease;
+            display: flex; align-items: center; gap: 10px;
+            background: #222233; padding: 6px 18px; border-radius: 20px;
+            border: 2px solid var(--accent); transition: all 0.3s ease;
         }
 
-        .header-actions {
-            display: flex;
-            gap: 10px;
+        .nav-tabs { display: flex; gap: 10px; }
+        .nav-btn {
+            background: #2d2d42; color: var(--text); border: none;
+            padding: 8px 16px; border-radius: 6px; font-weight: bold; cursor: pointer;
         }
+        .nav-btn.active { background: var(--accent); color: #000; }
 
-        .app-container {
-            display: flex;
-            flex: 1;
-            height: calc(100vh - 60px);
-            overflow: hidden;
-        }
+        .app-container { display: flex; flex: 1; height: calc(100vh - 60px); overflow: hidden; }
 
         .panel {
             background-color: var(--panel-bg);
             border-right: 1px solid var(--panel-border);
-            display: flex;
-            flex-direction: column;
-            padding: 15px;
-            overflow-y: auto;
+            display: flex; flex-direction: column; padding: 15px; overflow-y: auto;
         }
 
         .panel-left { width: 330px; flex-shrink: 0; }
         .panel-center { 
-            flex: 1; 
-            border-right: 1px solid var(--panel-border); 
-            display: flex;
-            flex-direction: column;
-            align-items: center; 
-            justify-content: center;
-            background: #12121a;
-            position: relative;
-            padding: 20px;
+            flex: 1; border-right: 1px solid var(--panel-border); 
+            display: flex; flex-direction: column; align-items: center; 
+            justify-content: center; background: #12121a; position: relative; padding: 20px;
         }
         .panel-right { width: 360px; flex-shrink: 0; }
 
         h3 {
-            margin: 0 0 12px 0;
-            font-size: 0.95rem;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: var(--accent);
-            border-bottom: 1px solid var(--panel-border);
-            padding-bottom: 6px;
-        }
-
-        /* Large Centered Playing Zone */
-        .board-wrapper {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 15px;
-            max-width: 100%;
+            margin: 0 0 12px 0; font-size: 0.95rem; text-transform: uppercase;
+            letter-spacing: 1px; color: var(--accent);
+            border-bottom: 1px solid var(--panel-border); padding-bottom: 6px;
         }
 
         .grid-container {
-            background-color: #0a0a0f;
-            border-radius: 12px;
-            display: grid;
-            gap: 8px;
-            padding: 10px;
+            background-color: #0a0a0f; border-radius: 12px; display: grid; gap: 8px; padding: 10px;
             box-shadow: 0 10px 30px rgba(0,0,0,0.7);
-            width: min(520px, 85vh);
-            height: min(520px, 85vh);
-            aspect-ratio: 1 / 1;
-            transition: all 0.2s ease;
+            width: min(520px, 85vh); height: min(520px, 85vh); aspect-ratio: 1 / 1;
         }
 
         .cell {
-            border-radius: 8px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            font-weight: bold;
-            text-align: center;
-            aspect-ratio: 1 / 1;
-            transition: transform 0.1s, background-color 0.15s, border 0.15s;
-            box-shadow: inset 0 0 8px rgba(255,255,255,0.08);
-            cursor: pointer;
-            overflow: hidden;
+            border-radius: 8px; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; font-weight: bold;
+            text-align: center; aspect-ratio: 1 / 1; transition: transform 0.1s;
+            box-shadow: inset 0 0 8px rgba(255,255,255,0.08); cursor: pointer; overflow: hidden;
         }
 
         .cell .tier-num { font-size: 0.75rem; opacity: 0.85; }
         .cell .mat-name { font-size: 0.8rem; padding: 0 4px; word-break: break-word; line-height: 1.1; }
+        .selected-cell { border: 3px solid #f1c40f !important; transform: scale(0.95); }
+        .selected-cell-converter { border: 3px solid #3498db !important; transform: scale(0.95); }
 
-        .selected-cell {
-            border: 3px solid #f1c40f !important;
-            transform: scale(0.95);
-        }
+        .inventory-list { display: flex; flex-direction: column; gap: 6px; flex: 1; overflow-y: auto; margin-bottom: 15px; }
+        .inv-item { display: flex; justify-content: space-between; align-items: center; background: #202030; padding: 8px 12px; border-radius: 6px; font-size: 0.85rem; }
 
-        /* Storage & Crafting UI */
-        .inventory-list {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            flex: 1;
-            overflow-y: auto;
-            margin-bottom: 15px;
-        }
-
-        .inv-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: #202030;
-            padding: 8px 12px;
-            border-radius: 6px;
-            font-size: 0.85rem;
-        }
-
-        .crafting-box {
-            background: #202030;
-            padding: 12px;
-            border-radius: 8px;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
+        .crafting-box { background: #202030; padding: 12px; border-radius: 8px; display: flex; flex-direction: column; gap: 10px; }
 
         select, button {
-            font-family: inherit;
-            border: none;
-            border-radius: 6px;
-            padding: 8px 12px;
-            background: #2d2d42;
-            color: var(--text);
-            cursor: pointer;
-            font-weight: bold;
-            transition: 0.2s;
+            font-family: inherit; border: none; border-radius: 6px; padding: 8px 12px;
+            background: #2d2d42; color: var(--text); cursor: pointer; font-weight: bold; transition: 0.2s;
         }
 
         select { width: 100%; outline: none; }
@@ -197,87 +104,73 @@
         button:active:not(:disabled) { transform: scale(0.97); }
         button:disabled { opacity: 0.35; cursor: not-allowed; }
 
-        .btn-action { background: var(--accent); color: #000; }
+        .btn-action { background: var(--accent); color: #000; width: 100%; }
         .btn-action:hover:not(:disabled) { background: #f5cc27; }
 
-        .btn-harvest { 
-            background: #27ae60; 
-            color: #fff; 
-            width: 100%; 
-            padding: 12px; 
-            font-size: 1rem; 
-        }
+        .btn-harvest { background: #27ae60; color: #fff; width: 100%; padding: 12px; font-size: 1rem; }
         .btn-harvest:hover:not(:disabled) { background: #2ecc71; }
         .btn-harvest:disabled { background: #333344; color: #777; }
 
-        .tool-bar {
-            display: flex;
-            gap: 8px;
-            width: min(520px, 85vh);
-        }
+        .tool-bar { display: flex; gap: 8px; width: min(520px, 85vh); margin-top: 10px; }
+        .tool-bar button { flex: 1; font-size: 0.8rem; padding: 8px 4px; }
+        .tool-active-btn { background: #e74c3c !important; color: #fff; }
 
-        .tool-bar button {
-            flex: 1;
-            font-size: 0.8rem;
-            padding: 8px 4px;
-        }
-
-        .tool-active-btn {
-            background: #e74c3c !important;
-            color: #fff;
-        }
-
-        /* Shop UI */
-        .shop-list {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .shop-card {
-            background: #202030;
-            padding: 10px 12px;
-            border-radius: 8px;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-
+        .shop-list { display: flex; flex-direction: column; gap: 10px; }
+        .shop-card { background: #202030; padding: 10px 12px; border-radius: 8px; display: flex; flex-direction: column; gap: 6px; }
         .shop-card h4 { margin: 0; font-size: 0.9rem; }
         .shop-card p { margin: 0; font-size: 0.78rem; color: var(--text-dim); }
         .cost-list { font-size: 0.75rem; color: var(--accent); }
 
-        .essence-display {
-            font-size: 1.05rem;
-            font-weight: bold;
-            color: #3498db;
-            margin-bottom: 6px;
+        .essence-display { font-size: 1.05rem; font-weight: bold; color: #3498db; margin-bottom: 6px; }
+        .craft-status { font-size: 0.8rem; font-weight: bold; text-align: center; min-height: 1.2em; }
+
+        .qty-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        .qty-select { width: 80px; padding: 4px 6px; font-size: 0.8rem; }
+
+        /* Farm View */
+        .tab-content { display: none; width: 100%; height: 100%; }
+        .tab-content.active { display: flex; }
+
+        .farm-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 15px; width: 100%; max-width: 900px; padding: 10px;
         }
 
-        .craft-status {
-            font-size: 0.8rem;
-            font-weight: bold;
-            text-align: center;
-            min-height: 1.2em;
+        .farm-card {
+            background: #202030; border: 2px solid var(--panel-border); border-radius: 8px;
+            padding: 12px; display: flex; flex-direction: column; gap: 8px; position: relative;
         }
+
+        .farm-card.empty { border-style: dashed; align-items: center; justify-content: center; min-height: 140px; }
+        .farm-quality { font-size: 0.75rem; font-weight: bold; text-transform: uppercase; padding: 2px 6px; border-radius: 4px; width: fit-content; }
+        .q-none { background: #444; color: #ccc; }
+        .q-bronze { background: #cd7f32; color: #fff; }
+        .q-silver { background: #c0c0c0; color: #000; }
+        .q-gold { background: #ffd700; color: #000; }
+        .q-diamond { background: #b9f2ff; color: #000; }
+        .q-crystallized { background: #9b59b6; color: #fff; }
     </style>
 </head>
 <body>
 
 <header>
     <div class="brand">MATERIAL FORGE</div>
+    <div class="nav-tabs">
+        <button id="tab-btn-forge" class="nav-btn active" onclick="switchTab('forge')">Forge & Board</button>
+        <button id="tab-btn-farm" class="nav-btn" onclick="switchTab('farm')">Resource Farms</button>
+    </div>
     <div id="badge" class="badge-container">
-        <span style="font-size:0.75rem; color:var(--text-dim);">RANK</span>
+        <span style="font-size:0.75rem; color:var(--text-dim);">HIGHEST MERGED</span>
         <span id="player-tier-name" style="font-weight:bold;">Tier 1: Wood</span>
     </div>
-    <div class="header-actions">
+    <div>
         <button onclick="saveGame()">Save</button>
         <button onclick="resetGame()" style="background:#c0392b; color:#fff;">Reset</button>
     </div>
 </header>
 
 <div class="app-container">
-    <!-- LEFT PANEL: Storage & Crafting -->
+    <!-- LEFT PANEL: Inventory & Crafting -->
     <div class="panel panel-left">
         <h3>Storage Inventory</h3>
         <div id="inventory-list" class="inventory-list"></div>
@@ -288,7 +181,7 @@
             <label style="font-size: 0.75rem;">1. Target Material:</label>
             <select id="craft-select" onchange="renderCrafting()"></select>
 
-            <label style="font-size: 0.75rem;">2. Risk / Cost Ratio:</label>
+            <label style="font-size: 0.75rem;">2. Risk / Cost Ratio (Synthesize):</label>
             <select id="craft-risk-select" onchange="renderCrafting()">
                 <option value="4">4x Cost (100% Guaranteed)</option>
                 <option value="3">3x Cost (70% Chance)</option>
@@ -296,82 +189,147 @@
                 <option value="1">1x Cost (10% Chance)</option>
             </select>
 
-            <button class="btn-action" onclick="recycleMaterial()">Recycle 1x (+<span id="recycle-yield">0</span> Essence)</button>
-            <button class="btn-action" onclick="synthesizeMaterial()">Synthesize (-<span id="synth-cost">0</span> Essence)</button>
+            <!-- Recycle Section -->
+            <div style="border-top:1px dashed var(--panel-border); padding-top:8px; display:flex; flex-direction:column; gap:6px;">
+                <div class="qty-row">
+                    <label style="font-size: 0.75rem;">Recycle Amount:</label>
+                    <select id="recycle-qty-select" class="qty-select" onchange="renderCrafting()">
+                        <option value="1">1x</option>
+                        <option value="5">5x</option>
+                        <option value="10">10x</option>
+                        <option value="25">25x</option>
+                        <option value="50">50x</option>
+                        <option value="100">100x</option>
+                    </select>
+                </div>
+                <button class="btn-action" onclick="recycleMaterial()">Recycle (+<span id="recycle-yield">0</span> Essence)</button>
+            </div>
+
+            <!-- Synthesize Section -->
+            <div style="border-top:1px dashed var(--panel-border); padding-top:8px; display:flex; flex-direction:column; gap:6px;">
+                <div class="qty-row">
+                    <label style="font-size: 0.75rem;">Synthesize Amount:</label>
+                    <select id="synth-qty-select" class="qty-select" onchange="renderCrafting()">
+                        <option value="1">1x</option>
+                        <option value="5">5x</option>
+                        <option value="10">10x</option>
+                        <option value="25">25x</option>
+                        <option value="50">50x</option>
+                        <option value="100">100x</option>
+                    </select>
+                </div>
+                <button class="btn-action" onclick="synthesizeMaterial()">Synthesize (-<span id="synth-cost">0</span> Essence)</button>
+            </div>
+
             <div id="craft-status" class="craft-status"></div>
         </div>
     </div>
 
-    <!-- CENTER PANEL: Game Board -->
-    <div class="panel panel-center">
-        <div class="board-wrapper">
-            <div id="grid" class="grid-container"></div>
-            
-            <button id="harvest-btn" class="btn-harvest" style="width: min(520px, 85vh);" onclick="harvestBoard()">Harvest Board (Board Full)</button>
-
-            <!-- Tools Toolbar -->
-            <div class="tool-bar">
-                <button id="btn-tool-hammer" onclick="selectTool('hammer')">Hammer (<span id="charges-hammer">0</span>)</button>
-                <button id="btn-tool-swapper" onclick="selectTool('swapper')">Swapper (<span id="charges-swapper">0</span>)</button>
-                <button id="btn-tool-converter" onclick="selectTool('converter')">Converter (<span id="charges-converter">0</span>)</button>
+    <!-- TAB 1: FORGE VIEW -->
+    <div id="tab-forge" class="tab-content active" style="flex: 1;">
+        <div class="panel panel-center">
+            <div style="display:flex; flex-direction:column; align-items:center; gap:10px;">
+                <div id="grid" class="grid-container"></div>
+                <button id="harvest-btn" class="btn-harvest" style="width: min(520px, 85vh);" onclick="harvestBoard()">Harvest Board (Board Full)</button>
+                <div class="tool-bar">
+                    <button id="btn-tool-hammer" onclick="selectTool('hammer')">Hammer (<span id="charges-hammer">0</span>)</button>
+                    <button id="btn-tool-swapper" onclick="selectTool('swapper')">Swapper (<span id="charges-swapper">0</span>)</button>
+                    <button id="btn-tool-converter" onclick="selectTool('converter')">Converter (<span id="charges-converter">0</span>)</button>
+                </div>
+                <p style="font-size: 0.8rem; color: var(--text-dim); margin: 0;">Use WASD or Arrow Keys to slide board.</p>
             </div>
-            <p style="font-size: 0.8rem; color: var(--text-dim); margin: 0;">Use WASD or Arrow Keys to slide board.</p>
+        </div>
+
+        <div class="panel panel-right">
+            <h3>Forgemaster Upgrades</h3>
+            <div class="shop-list">
+                <div class="shop-card">
+                    <h4>Sledgehammer (Lvl <span id="hammer-lvl">0</span>)</h4>
+                    <p>Harvest selected tile directly to inventory.</p>
+                    <div class="cost-list" id="hammer-cost"></div>
+                    <button onclick="buyHammerUpgrade()">Upgrade Hammer</button>
+                </div>
+
+                <div class="shop-card">
+                    <h4>Tile Swapper (Lvl <span id="swapper-lvl">0</span>)</h4>
+                    <p>Swap positions of any 2 tiles.</p>
+                    <div class="cost-list" id="swapper-cost"></div>
+                    <button onclick="buySwapperUpgrade()">Upgrade Swapper</button>
+                </div>
+
+                <div class="shop-card">
+                    <h4>Tile Converter (Lvl <span id="converter-lvl">0</span>)</h4>
+                    <p>Select source tile then a higher tier tile (max +2 diff) to convert source.</p>
+                    <div class="cost-list" id="converter-cost"></div>
+                    <button onclick="buyConverterUpgrade()">Upgrade Converter</button>
+                </div>
+
+                <div class="shop-card">
+                    <h4>Spawn Tier (Lvl <span id="spawn-lvl">0</span>)</h4>
+                    <p>Spawn Rate: <span id="spawn-desc" style="color:var(--accent);">100% Tier 1</span></p>
+                    <div class="cost-list" id="spawn-cost"></div>
+                    <button onclick="buySpawnUpgrade()">Upgrade Spawn Rate</button>
+                </div>
+
+                <div class="shop-card">
+                    <h4>Board Expansion (<span id="expand-next-size">5x5</span>)</h4>
+                    <p>Expands grid capacity permanently.</p>
+                    <div class="cost-list" id="expand-cost"></div>
+                    <button id="expand-btn" onclick="buyGridExpansion()">Expand Board</button>
+                </div>
+            </div>
         </div>
     </div>
 
-    <!-- RIGHT PANEL: Upgrade Shop -->
-    <div class="panel panel-right">
-        <h3>Forgemaster Upgrades</h3>
-        <div class="shop-list">
+    <!-- TAB 2: FARM VIEW -->
+    <div id="tab-farm" class="tab-content" style="flex: 1;">
+        <div class="panel panel-center" style="align-items:flex-start; justify-content:flex-start;">
+            <h2 style="margin-top:0; color:var(--accent);">Resource Farms</h2>
+            <p style="color:var(--text-dim); font-size:0.85rem; margin-bottom:15px;">Farms produce materials automatically whenever you perform a <strong>Board Harvest</strong> on the main grid!</p>
             
-            <!-- Sledgehammer -->
-            <div class="shop-card">
-                <h4>Sledgehammer (Lvl <span id="hammer-lvl">0</span>)</h4>
-                <p>Harvest selected tile directly to inventory (refreshes on board harvest).</p>
-                <div class="cost-list" id="hammer-cost"></div>
-                <button onclick="buyHammerUpgrade()">Upgrade Hammer</button>
-            </div>
+            <div id="farm-grid-container" class="farm-grid"></div>
+        </div>
 
-            <!-- Swapper -->
-            <div class="shop-card">
-                <h4>Tile Swapper (Lvl <span id="swapper-lvl">0</span>)</h4>
-                <p>Swap positions of any 2 tiles (refreshes on board harvest).</p>
-                <div class="cost-list" id="swapper-cost"></div>
-                <button onclick="buySwapperUpgrade()">Upgrade Swapper</button>
-            </div>
+        <div class="panel panel-right">
+            <h3>Farm Management</h3>
+            <div class="shop-list">
+                <div class="shop-card" id="farm-unlock-card">
+                    <h4>Unlock Farming System</h4>
+                    <p>Unlocks the ability to manage and build resource plots.</p>
+                    <div class="cost-list" id="farm-unlock-cost"></div>
+                    <button id="farm-unlock-btn" onclick="unlockFarmSystem()">Unlock Farms</button>
+                </div>
 
-            <!-- Converter -->
-            <div class="shop-card">
-                <h4>Tile Converter (Lvl <span id="converter-lvl">0</span>)</h4>
-                <p>Upgrade tile up to +2 tiers / 4x value (refreshes on board harvest).</p>
-                <div class="cost-list" id="converter-cost"></div>
-                <button onclick="buyConverterUpgrade()">Upgrade Converter</button>
-            </div>
+                <div class="shop-card">
+                    <h4>Expand Plot Slots (<span id="plot-count">0</span> Max)</h4>
+                    <p>Increases max buildable farm plots by +1.</p>
+                    <div class="cost-list" id="plot-cost"></div>
+                    <button id="plot-btn" onclick="buyFarmPlot()">Buy Plot Slot</button>
+                </div>
 
-            <!-- Spawn Tier -->
-            <div class="shop-card">
-                <h4>Spawn Tier (Lvl <span id="spawn-lvl">0</span>)</h4>
-                <p>Spawn Rate: <span id="spawn-desc" style="color:var(--accent);">100% Tier 1</span></p>
-                <div class="cost-list" id="spawn-cost"></div>
-                <button onclick="buySpawnUpgrade()">Upgrade Spawn Rate</button>
+                <div class="shop-card">
+                    <h4>Quality Upgrade (Farm Tier)</h4>
+                    <p>Upgrades quality grade of selected farm for increased yields per harvest.</p>
+                    <div class="cost-list" id="farm-qual-cost">Select a Farm First</div>
+                    <button id="farm-qual-btn" onclick="upgradeFarmQuality()" disabled>Upgrade Selected Farm</button>
+                </div>
             </div>
-
-            <!-- Board Expansion -->
-            <div class="shop-card">
-                <h4>Board Expansion (<span id="expand-next-size">5x5</span>)</h4>
-                <p>Expands grid capacity permanently.</p>
-                <div class="cost-list" id="expand-cost"></div>
-                <button id="expand-btn" onclick="buyGridExpansion()">Expand Board</button>
-            </div>
-
         </div>
     </div>
 </div>
 
 <script>
-    // Procedural Tier Naming (100+ Tiers)
     const BASES = ["Wood", "Stone", "Copper", "Iron", "Silver", "Gold", "Platinum", "Titanium", "Mythril", "Adamantite"];
     const PREFIXES = ["Refined", "Enriched", "Pure", "Radiant", "Stellar", "Cosmic", "Divine", "Transcendent", "Singularity", "Prime"];
+
+    const QUALITY_STAGES = [
+        { name: "None", class: "q-none", bonus: 0 },
+        { name: "Bronze", class: "q-bronze", bonus: 1 },
+        { name: "Silver", class: "q-silver", bonus: 2 },
+        { name: "Gold", class: "q-gold", bonus: 4 },
+        { name: "Diamond", class: "q-diamond", bonus: 6 },
+        { name: "Crystallized", class: "q-crystallized", bonus: 10 }
+    ];
 
     function getTierInfo(tier) {
         if (tier < 1) return { name: "None", color: "#111" };
@@ -392,22 +350,28 @@
         return { name, color };
     }
 
-    // Game State
     let state = {
         gridSize: 4,
         grid: [],
-        inventory: {}, // Only populated via HARVEST or CRAFTING
+        inventory: {},
         essence: 0,
-        maxTier: 1,
+        maxDiscoveredTier: 1,
         
-        // Upgrades & Tool Charges
         hammerLvl: 0, hammerCharges: 0,
         swapperLvl: 0, swapperCharges: 0,
         converterLvl: 0, converterCharges: 0,
         spawnLvl: 0,
         
-        activeTool: null, // 'hammer', 'swapper', 'converter'
-        swapSelectedCell: null // {r, c}
+        activeTool: null,
+        swapSelectedCell: null,
+        converterSelectedCell: null,
+
+        farmsUnlocked: false,
+        maxFarmSlots: 1,
+        farmPlotLvl: 0,
+        qualUpgradeLvl: 0,
+        farms: [],
+        selectedFarmIdx: null
     };
 
     const CHANCE_RATES = { 4: 1.0, 3: 0.70, 2: 0.35, 1: 0.10 };
@@ -430,25 +394,41 @@
         }
     }
 
+    function switchTab(tab) {
+        document.getElementById('tab-forge').classList.remove('active');
+        document.getElementById('tab-farm').classList.remove('active');
+        document.getElementById('tab-btn-forge').classList.remove('active');
+        document.getElementById('tab-btn-farm').classList.remove('active');
+
+        if (tab === 'forge') {
+            document.getElementById('tab-forge').classList.add('active');
+            document.getElementById('tab-btn-forge').classList.add('active');
+        } else {
+            document.getElementById('tab-farm').classList.add('active');
+            document.getElementById('tab-btn-farm').classList.add('active');
+        }
+        render();
+    }
+
     function refreshToolCharges() {
         state.hammerCharges = state.hammerLvl;
         state.swapperCharges = state.swapperLvl;
         state.converterCharges = state.converterLvl;
         state.swapSelectedCell = null;
+        state.converterSelectedCell = null;
         state.activeTool = null;
     }
 
-    // Check if board is full AND no adjacent moves can be made
     function isBoardLocked() {
         let size = state.gridSize;
         for (let r = 0; r < size; r++) {
             for (let c = 0; c < size; c++) {
-                if (state.grid[r][c] === 0) return false; // Has empty spot
-                if (c < size - 1 && state.grid[r][c] === state.grid[r][c + 1]) return false; // Can merge horizontally
-                if (r < size - 1 && state.grid[r][c] === state.grid[r + 1][c]) return false; // Can merge vertically
+                if (state.grid[r][c] === 0) return false;
+                if (c < size - 1 && state.grid[r][c] === state.grid[r][c + 1]) return false;
+                if (r < size - 1 && state.grid[r][c] === state.grid[r + 1][c]) return false;
             }
         }
-        return true; // Completely full and no moves possible
+        return true;
     }
 
     function render() {
@@ -457,16 +437,17 @@
         renderInventory();
         renderCrafting();
         renderShop();
+        renderFarms();
     }
 
     function renderBadge() {
-        let info = getTierInfo(state.maxTier);
+        let info = getTierInfo(state.maxDiscoveredTier);
         let badgeEl = document.getElementById('badge');
         badgeEl.style.borderColor = info.color;
         badgeEl.style.boxShadow = `0 0 15px ${info.color}`;
         
         let nameEl = document.getElementById('player-tier-name');
-        nameEl.innerText = `Tier ${state.maxTier}: ${info.name}`;
+        nameEl.innerText = `Tier ${state.maxDiscoveredTier}: ${info.name}`;
         nameEl.style.color = info.color;
     }
 
@@ -485,6 +466,9 @@
                 if (state.swapSelectedCell && state.swapSelectedCell.r === r && state.swapSelectedCell.c === c) {
                     cell.classList.add('selected-cell');
                 }
+                if (state.converterSelectedCell && state.converterSelectedCell.r === r && state.converterSelectedCell.c === c) {
+                    cell.classList.add('selected-cell-converter');
+                }
 
                 if (tier > 0) {
                     let info = getTierInfo(tier);
@@ -499,7 +483,6 @@
             }
         }
 
-        // Render Tool Status
         document.getElementById('charges-hammer').innerText = state.hammerCharges;
         document.getElementById('charges-swapper').innerText = state.swapperCharges;
         document.getElementById('charges-converter').innerText = state.converterCharges;
@@ -508,7 +491,6 @@
         document.getElementById('btn-tool-swapper').className = state.activeTool === 'swapper' ? 'tool-active-btn' : '';
         document.getElementById('btn-tool-converter').className = state.activeTool === 'converter' ? 'tool-active-btn' : '';
 
-        // Harvest Button Lock State
         let harvestBtn = document.getElementById('harvest-btn');
         let locked = isBoardLocked();
         harvestBtn.disabled = !locked;
@@ -519,8 +501,8 @@
         const invEl = document.getElementById('inventory-list');
         invEl.innerHTML = '';
         let keys = Object.keys(state.inventory).map(Number).sort((a,b) => a - b);
-        
         let countAny = 0;
+
         keys.forEach(tier => {
             let count = state.inventory[tier];
             if (count > 0) {
@@ -544,49 +526,47 @@
         let currentSel = parseInt(select.value) || 1;
         
         select.innerHTML = '';
-        for (let t = 1; t <= state.maxTier; t++) {
+        let craftLimit = state.maxDiscoveredTier + 10;
+        for (let t = 1; t <= craftLimit; t++) {
             let opt = document.createElement('option');
             opt.value = t;
-            opt.innerText = `Tier ${t}: ${getTierInfo(t).name}`;
+            let undiscoveredMark = t > state.maxDiscoveredTier ? " [Undiscovered]" : "";
+            opt.innerText = `Tier ${t}: ${getTierInfo(t).name}${undiscoveredMark}`;
             select.appendChild(opt);
         }
-        select.value = Math.min(currentSel, state.maxTier);
+        select.value = Math.min(currentSel, craftLimit);
 
         let selTier = parseInt(select.value) || 1;
         let riskMult = parseInt(document.getElementById('craft-risk-select').value) || 4;
+        let recycleQty = parseInt(document.getElementById('recycle-qty-select').value) || 1;
+        let synthQty = parseInt(document.getElementById('synth-qty-select').value) || 1;
+
         let baseVal = Math.pow(2, selTier - 1);
         
-        document.getElementById('recycle-yield').innerText = baseVal;
-        document.getElementById('synth-cost').innerText = baseVal * riskMult;
+        document.getElementById('recycle-yield').innerText = baseVal * recycleQty;
+        document.getElementById('synth-cost').innerText = baseVal * riskMult * synthQty;
     }
 
     function renderShop() {
-        // Hammer Cost
         let hT1 = state.hammerLvl + 1, hT2 = state.hammerLvl + 2;
         document.getElementById('hammer-lvl').innerText = state.hammerLvl;
         document.getElementById('hammer-cost').innerText = `Cost: 10x T${hT1} (${getTierInfo(hT1).name}), 5x T${hT2} (${getTierInfo(hT2).name})`;
 
-        // Swapper Cost
         let swT1 = state.swapperLvl + 4, swT2 = state.swapperLvl + 5;
         document.getElementById('swapper-lvl').innerText = state.swapperLvl;
         document.getElementById('swapper-cost').innerText = `Cost: 8x T${swT1} (${getTierInfo(swT1).name}), 3x T${swT2} (${getTierInfo(swT2).name})`;
 
-        // Converter Cost
         let convT1 = state.converterLvl + 6, convT2 = state.converterLvl + 7;
         document.getElementById('converter-lvl').innerText = state.converterLvl;
         document.getElementById('converter-cost').innerText = `Cost: 8x T${convT1} (${getTierInfo(convT1).name}), 3x T${convT2} (${getTierInfo(convT2).name})`;
 
-        // Spawn Cost
-        let spT1 = state.spawnLvl + 5, spT2 = state.spawnLvl + 6;
         let baseT = 1 + Math.floor(state.spawnLvl * 0.5);
         let highChance = ((state.spawnLvl * 0.5) % 1) * 100;
-        let desc = highChance > 0 ? `${100 - highChance}% T${baseT}, ${highChance}% T${baseT + 1}` : `100% T${baseT}`;
-        
+        let spT1 = state.spawnLvl + 5, spT2 = state.spawnLvl + 6;
         document.getElementById('spawn-lvl').innerText = state.spawnLvl;
-        document.getElementById('spawn-desc').innerText = desc;
+        document.getElementById('spawn-desc').innerText = highChance > 0 ? `${100 - highChance}% T${baseT}, ${highChance}% T${baseT + 1}` : `100% T${baseT}`;
         document.getElementById('spawn-cost').innerText = `Cost: 8x T${spT1} (${getTierInfo(spT1).name}), 3x T${spT2} (${getTierInfo(spT2).name})`;
 
-        // Expansion Cost
         let expBtn = document.getElementById('expand-btn');
         let nextSizeText = document.getElementById('expand-next-size');
         let costEl = document.getElementById('expand-cost');
@@ -608,9 +588,89 @@
             costEl.innerText = "MAX LEVEL REACHED";
             expBtn.disabled = true;
         }
+
+        let farmUnlockCard = document.getElementById('farm-unlock-card');
+        if (state.farmsUnlocked) {
+            farmUnlockCard.style.display = 'none';
+        } else {
+            farmUnlockCard.style.display = 'flex';
+            document.getElementById('farm-unlock-cost').innerText = `Cost: 10x T5 (${getTierInfo(5).name}), 5x T6 (${getTierInfo(6).name}), 2x T7 (${getTierInfo(7).name})`;
+        }
+
+        document.getElementById('plot-count').innerText = state.maxFarmSlots;
+        let pTier = 5 + (state.farmPlotLvl * 5);
+        document.getElementById('plot-cost').innerText = `Cost: 10x T${pTier} (${getTierInfo(pTier).name})`;
+        document.getElementById('plot-btn').disabled = !state.farmsUnlocked;
+
+        let qualBtn = document.getElementById('farm-qual-btn');
+        let qualCostEl = document.getElementById('farm-qual-cost');
+
+        if (state.selectedFarmIdx !== null && state.farms[state.selectedFarmIdx]) {
+            let f = state.farms[state.selectedFarmIdx];
+            if (f.qualityIdx >= QUALITY_STAGES.length - 1) {
+                qualCostEl.innerText = "Max Quality Reached (Crystallized)";
+                qualBtn.disabled = true;
+            } else {
+                let qTier = 10 + Math.floor(state.qualUpgradeLvl / 2);
+                let nextStage = QUALITY_STAGES[f.qualityIdx + 1];
+                qualCostEl.innerText = `Upgrade to ${nextStage.name}\nCost: 5x T${qTier} (${getTierInfo(qTier).name})`;
+                qualBtn.disabled = false;
+            }
+        } else {
+            qualCostEl.innerText = "Select a Farm in Farm Tab first";
+            qualBtn.disabled = true;
+        }
     }
 
-    /* Core Sliding Engine */
+    function renderFarms() {
+        const container = document.getElementById('farm-grid-container');
+        container.innerHTML = '';
+
+        if (!state.farmsUnlocked) {
+            container.innerHTML = `<div style="color:var(--text-dim); text-align:center; grid-column: 1/-1; padding:40px;">
+                Farming System Locked. Purchase "Unlock Farming System" in the Farm Shop menu on the right.
+            </div>`;
+            return;
+        }
+
+        state.farms.forEach((farm, idx) => {
+            let card = document.createElement('div');
+            card.className = 'farm-card';
+            if (state.selectedFarmIdx === idx) card.style.borderColor = 'var(--accent)';
+
+            let tInfo = getTierInfo(farm.targetTier);
+            let qStage = QUALITY_STAGES[farm.qualityIdx];
+            let yieldVal = 1 + qStage.bonus;
+
+            card.innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <strong>Farm #${idx + 1}</strong>
+                    <span class="farm-quality ${qStage.class}">${qStage.name}</span>
+                </div>
+                <div style="font-size:1.1rem; font-weight:bold; color:${tInfo.color};">
+                    T${farm.targetTier}: ${tInfo.name}
+                </div>
+                <div style="font-size:0.8rem; color:var(--text-dim);">
+                    Yield: <strong>+${yieldVal}</strong> per Board Harvest
+                </div>
+            `;
+            card.onclick = () => {
+                state.selectedFarmIdx = idx;
+                renderFarms();
+                renderShop();
+            };
+            container.appendChild(card);
+        });
+
+        let emptyCount = state.maxFarmSlots - state.farms.length;
+        for (let i = 0; i < emptyCount; i++) {
+            let card = document.createElement('div');
+            card.className = 'farm-card empty';
+            card.innerHTML = `<button onclick="buildFarm()">Build New Farm Plot</button>`;
+            container.appendChild(card);
+        }
+    }
+
     function getSpawnTier() {
         let baseTier = 1 + Math.floor(state.spawnLvl * 0.5);
         let highChance = (state.spawnLvl * 0.5) % 1;
@@ -642,7 +702,7 @@
             for (let i = 0; i < arr.length - 1; i++) {
                 if (arr[i] === arr[i + 1]) {
                     arr[i] += 1;
-                    state.maxTier = Math.max(state.maxTier, arr[i]);
+                    state.maxDiscoveredTier = Math.max(state.maxDiscoveredTier, arr[i]);
                     arr[i + 1] = 0;
                 }
             }
@@ -689,9 +749,8 @@
         });
     }
 
-    /* HARVEST MECHANIC */
     function harvestBoard() {
-        if (!isBoardLocked()) return; // Protection rule
+        if (!isBoardLocked()) return;
 
         for (let r = 0; r < state.gridSize; r++) {
             for (let c = 0; c < state.gridSize; c++) {
@@ -702,6 +761,15 @@
                 }
             }
         }
+
+        if (state.farmsUnlocked) {
+            state.farms.forEach(farm => {
+                let qStage = QUALITY_STAGES[farm.qualityIdx];
+                let yieldVal = 1 + qStage.bonus;
+                addInventory(farm.targetTier, yieldVal);
+            });
+        }
+
         refreshToolCharges();
         spawnTile();
         spawnTile();
@@ -709,7 +777,6 @@
         saveGame();
     }
 
-    /* TOOL USAGE */
     function selectTool(toolName) {
         if (toolName === 'hammer' && state.hammerCharges <= 0) return;
         if (toolName === 'swapper' && state.swapperCharges <= 0) return;
@@ -717,6 +784,7 @@
 
         state.activeTool = state.activeTool === toolName ? null : toolName;
         state.swapSelectedCell = null;
+        state.converterSelectedCell = null;
         renderGrid();
     }
 
@@ -724,19 +792,16 @@
         if (!state.activeTool) return;
         let val = state.grid[r][c];
 
-        // Sledgehammer Tool: HARVESTS single tile directly to storage
         if (state.activeTool === 'hammer') {
             if (val > 0) {
-                addInventory(val, 1); // Directly store harvested tile
+                addInventory(val, 1);
                 state.grid[r][c] = 0;
                 state.hammerCharges--;
                 if (state.hammerCharges <= 0) state.activeTool = null;
                 render();
                 saveGame();
             }
-        } 
-        // Swapper Tool
-        else if (state.activeTool === 'swapper') {
+        } else if (state.activeTool === 'swapper') {
             if (!state.swapSelectedCell) {
                 state.swapSelectedCell = {r, c};
                 renderGrid();
@@ -752,26 +817,49 @@
                 render();
                 saveGame();
             }
-        } 
-        // Converter Tool
-        else if (state.activeTool === 'converter') {
-            if (val > 0) {
-                let convertChoice = prompt(`Convert T${val} (${getTierInfo(val).name})\n1: Upgrade +1 Tier (2x value)\n2: Upgrade +2 Tiers (4x value)`, "2");
-                let upgradeAmount = parseInt(convertChoice);
-                
-                if (upgradeAmount === 1 || upgradeAmount === 2) {
-                    state.grid[r][c] += upgradeAmount;
-                    state.maxTier = Math.max(state.maxTier, state.grid[r][c]);
-                    state.converterCharges--;
-                    if (state.converterCharges <= 0) state.activeTool = null;
-                    render();
-                    saveGame();
+        } else if (state.activeTool === 'converter') {
+            if (val === 0) return;
+
+            if (!state.converterSelectedCell) {
+                // Select first tile (source tile)
+                state.converterSelectedCell = { r, c };
+                renderGrid();
+            } else {
+                let s = state.converterSelectedCell;
+                if (s.r === r && s.c === c) {
+                    // Deselect if clicking the same tile again
+                    state.converterSelectedCell = null;
+                    renderGrid();
+                    return;
                 }
+
+                let sourceTier = state.grid[s.r][s.c];
+                let targetTier = state.grid[r][c];
+
+                if (targetTier <= sourceTier) {
+                    alert(`Target tile must be higher tier than source tile (T${sourceTier})!`);
+                    return;
+                }
+
+                let diff = targetTier - sourceTier;
+                if (diff > 2) {
+                    alert(`Target tile (T${targetTier}) is too high! Max difference allowed is 2 tiers (T${sourceTier + 1} or T${sourceTier + 2}).`);
+                    return;
+                }
+
+                // Convert source tile to target tile's tier
+                state.grid[s.r][s.c] = targetTier;
+                state.maxDiscoveredTier = Math.max(state.maxDiscoveredTier, targetTier);
+                
+                state.converterCharges--;
+                state.converterSelectedCell = null;
+                if (state.converterCharges <= 0) state.activeTool = null;
+                render();
+                saveGame();
             }
         }
     }
 
-    /* Inventory & Payment */
     function addInventory(tier, count) {
         state.inventory[tier] = (state.inventory[tier] || 0) + count;
     }
@@ -786,59 +874,74 @@
         return true;
     }
 
-    /* Crafting Station with Risk System */
     function recycleMaterial() {
         let selTier = parseInt(document.getElementById('craft-select').value);
-        if ((state.inventory[selTier] || 0) >= 1) {
-            state.inventory[selTier]--;
-            state.essence += Math.pow(2, selTier - 1);
-            document.getElementById('craft-status').innerText = "Recycled tile for Essence!";
-            document.getElementById('craft-status').style.color = "#2ecc71";
-            render();
-            saveGame();
+        let qty = parseInt(document.getElementById('recycle-qty-select').value) || 1;
+        let available = state.inventory[selTier] || 0;
+
+        if (available <= 0) {
+            let statusEl = document.getElementById('craft-status');
+            statusEl.innerText = "No materials available to recycle!";
+            statusEl.style.color = "#e74c3c";
+            return;
         }
+
+        let actualCount = Math.min(qty, available);
+        state.inventory[selTier] -= actualCount;
+        let yieldPerItem = Math.pow(2, selTier - 1);
+        let totalYield = yieldPerItem * actualCount;
+        state.essence += totalYield;
+
+        let statusEl = document.getElementById('craft-status');
+        statusEl.innerText = `Recycled ${actualCount}x T${selTier} (+${totalYield} Essence)!`;
+        statusEl.style.color = "#2ecc71";
+        render();
+        saveGame();
     }
 
     function synthesizeMaterial() {
         let selTier = parseInt(document.getElementById('craft-select').value);
         let riskMult = parseInt(document.getElementById('craft-risk-select').value) || 4;
+        let qty = parseInt(document.getElementById('synth-qty-select').value) || 1;
         let baseVal = Math.pow(2, selTier - 1);
-        let cost = baseVal * riskMult;
+        let costPerAttempt = baseVal * riskMult;
+        let totalCost = costPerAttempt * qty;
         let successRate = CHANCE_RATES[riskMult];
 
         let statusEl = document.getElementById('craft-status');
 
-        if (state.essence >= cost) {
-            state.essence -= cost;
-            
-            if (Math.random() <= successRate) {
-                addInventory(selTier, 1);
-                statusEl.innerText = `SUCCESS! Crafted T${selTier} ${getTierInfo(selTier).name}`;
+        if (state.essence >= totalCost) {
+            state.essence -= totalCost;
+            let successes = 0;
+            for (let i = 0; i < qty; i++) {
+                if (Math.random() <= successRate) {
+                    successes++;
+                }
+            }
+
+            if (successes > 0) {
+                addInventory(selTier, successes);
+                statusEl.innerText = `Synthesized ${qty}x: ${successes} succeeded, ${qty - successes} failed!`;
                 statusEl.style.color = "#2ecc71";
             } else {
-                statusEl.innerText = `FAILED! (${riskMult}x risk failed, Essence lost)`;
+                statusEl.innerText = `Synthesized ${qty}x: All ${qty} attempts failed!`;
                 statusEl.style.color = "#e74c3c";
             }
             render();
             saveGame();
         } else {
-            statusEl.innerText = "Not enough Essence!";
+            statusEl.innerText = `Not enough Essence! (Need ${totalCost})`;
             statusEl.style.color = "#e74c3c";
         }
     }
 
-    /* Upgrade Purchases */
     function buyHammerUpgrade() {
         let reqs = [
             { tier: state.hammerLvl + 1, count: 10 },
             { tier: state.hammerLvl + 2, count: 5 }
         ];
-        if (payMaterials(reqs)) {
-            state.hammerLvl++;
-            state.hammerCharges++;
-            render();
-            saveGame();
-        } else alert("Not enough materials!");
+        if (payMaterials(reqs)) { state.hammerLvl++; state.hammerCharges++; render(); saveGame(); } 
+        else alert("Not enough materials!");
     }
 
     function buySwapperUpgrade() {
@@ -846,12 +949,8 @@
             { tier: state.swapperLvl + 4, count: 8 },
             { tier: state.swapperLvl + 5, count: 3 }
         ];
-        if (payMaterials(reqs)) {
-            state.swapperLvl++;
-            state.swapperCharges++;
-            render();
-            saveGame();
-        } else alert("Not enough materials!");
+        if (payMaterials(reqs)) { state.swapperLvl++; state.swapperCharges++; render(); saveGame(); } 
+        else alert("Not enough materials!");
     }
 
     function buyConverterUpgrade() {
@@ -859,12 +958,8 @@
             { tier: state.converterLvl + 6, count: 8 },
             { tier: state.converterLvl + 7, count: 3 }
         ];
-        if (payMaterials(reqs)) {
-            state.converterLvl++;
-            state.converterCharges++;
-            render();
-            saveGame();
-        } else alert("Not enough materials!");
+        if (payMaterials(reqs)) { state.converterLvl++; state.converterCharges++; render(); saveGame(); } 
+        else alert("Not enough materials!");
     }
 
     function buySpawnUpgrade() {
@@ -872,11 +967,8 @@
             { tier: state.spawnLvl + 5, count: 8 },
             { tier: state.spawnLvl + 6, count: 3 }
         ];
-        if (payMaterials(reqs)) {
-            state.spawnLvl++;
-            render();
-            saveGame();
-        } else alert("Not enough materials!");
+        if (payMaterials(reqs)) { state.spawnLvl++; render(); saveGame(); } 
+        else alert("Not enough materials!");
     }
 
     function buyGridExpansion() {
@@ -900,13 +992,74 @@
         } else alert("Not enough materials!");
     }
 
-    /* Save System */
+    function unlockFarmSystem() {
+        let reqs = [
+            { tier: 5, count: 10 },
+            { tier: 6, count: 5 },
+            { tier: 7, count: 2 }
+        ];
+        if (payMaterials(reqs)) {
+            state.farmsUnlocked = true;
+            render();
+            saveGame();
+        } else alert("Not enough materials to unlock farms!");
+    }
+
+    function buyFarmPlot() {
+        let pTier = 5 + (state.farmPlotLvl * 5);
+        let reqs = [{ tier: pTier, count: 10 }];
+
+        if (payMaterials(reqs)) {
+            state.maxFarmSlots++;
+            state.farmPlotLvl++;
+            render();
+            saveGame();
+        } else alert(`Not enough materials! Need 10x T${pTier}`);
+    }
+
+    function buildFarm() {
+        let tierInput = prompt(`Enter material Tier to harvest in this farm (1 to ${state.maxDiscoveredTier + 10}):`, "1");
+        let targetTier = parseInt(tierInput);
+
+        if (isNaN(targetTier) || targetTier < 1) return;
+
+        let reqs = [
+            { tier: targetTier, count: 100 },
+            { tier: targetTier + 1, count: 50 },
+            { tier: targetTier + 2, count: 25 }
+        ];
+
+        if (payMaterials(reqs)) {
+            state.farms.push({ targetTier, qualityIdx: 0 });
+            render();
+            saveGame();
+        } else {
+            alert(`Cannot build farm! Requires: 100x T${targetTier}, 50x T${targetTier + 1}, 25x T${targetTier + 2}`);
+        }
+    }
+
+    function upgradeFarmQuality() {
+        if (state.selectedFarmIdx === null || !state.farms[state.selectedFarmIdx]) return;
+        let farm = state.farms[state.selectedFarmIdx];
+        if (farm.qualityIdx >= QUALITY_STAGES.length - 1) return;
+
+        let qTier = 10 + Math.floor(state.qualUpgradeLvl / 2);
+        let reqs = [{ tier: qTier, count: 5 }];
+
+        if (payMaterials(reqs)) {
+            farm.qualityIdx++;
+            state.qualUpgradeLvl++;
+            render();
+            saveGame();
+        } else alert(`Not enough materials! Need 5x T${qTier}`);
+    }
+
     function saveGame() {
-        localStorage.setItem('2048_material_forge_v4', JSON.stringify(state));
+        localStorage.setItem('2048_material_forge_v5', JSON.stringify(state));
     }
 
     function loadGame() {
-        let saved = localStorage.getItem('2048_material_forge_v4');
+        let saved = localStorage.getItem('2048_material_forge_v5');
         if (saved) {
             try {
                 let parsed = JSON.parse(saved);
@@ -919,8 +1072,8 @@
     }
 
     function resetGame() {
-        if (confirm("Reset all progress, inventory, and unlocked tiers?")) {
-            localStorage.removeItem('2048_material_forge_v4');
+        if (confirm("Reset all game progress?")) {
+            localStorage.removeItem('2048_material_forge_v5');
             location.reload();
         }
     }
